@@ -202,8 +202,8 @@ export const FormProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // Send form data to backend
-      const response = await fetch('http://localhost:8080/api/v1/form/submit', {
-        method: 'POST',
+        const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_BASE_URL}`, {
+            method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(state.formData),
       });
@@ -239,13 +239,14 @@ export const FormProvider: React.FC<{ children: React.ReactNode }> = ({ children
       submitForm,
       clearError,
     }),
-    [state],
+    [state, submitForm],
   );
 
   return <FormContext.Provider value={contextValue}>{children}</FormContext.Provider>;
 };
 
 // Custom Hook
+// eslint-disable-next-line react-refresh/only-export-components
 export const useFormContext = () => {
   const context = useContext(FormContext);
   if (context === undefined) {
