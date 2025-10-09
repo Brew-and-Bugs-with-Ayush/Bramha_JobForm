@@ -202,13 +202,17 @@ export const FormProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // Send form data to backend
-        const response = await fetch(`${import.meta.env.VITE_REACT_APP_API_BASE_URL}`, {
-            method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(state.formData),
-      });
+        const response = await fetch(
+            `${import.meta.env.VITE_REACT_APP_API_BASE_URL}/api/v1/form/submit`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(state.formData),
+            }
+        );
 
-      if (!response.ok) {
+
+        if (!response.ok) {
         throw new Error('Failed to submit form to backend');
       }
 
