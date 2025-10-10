@@ -1,0 +1,33 @@
+name: Frontend-ci-cd.yml
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Build and Test Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Run build
+        run: npm run build
+
+      # Optional: Run tests (if you have them)
+      - name: Run tests
+        run: |
+          if [ -f package.json ] && grep -q "\"test\":" package.json; then
+            npm test
+          else
+            echo "No test script found — skipping tests."
+          fi
