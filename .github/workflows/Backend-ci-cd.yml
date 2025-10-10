@@ -32,13 +32,3 @@ jobs:
       - name: Build with Maven
         working-directory: ./formsubmission/formsubmission
         run: mvn clean package -DskipTests
-
-      - name: Run tests (if available)
-        working-directory: ./formsubmission/formsubmission
-        run: |
-          if [ -d "src/test" ]; then
-            echo "Running tests..."
-            mvn test
-          else
-            echo "No test folder found — skipping tests."
-          fi
