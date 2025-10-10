@@ -1,6 +1,9 @@
-name: Frontend-ci-cd.yml
+name: Frontend CI Pipeline
+
 on:
   push:
+    branches: [ main ]
+  pull_request:
     branches: [ main ]
 
 jobs:
@@ -10,21 +13,18 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: 20
+        uses: actions/checkout@v4
 
       - name: Install dependencies
+        working-directory: ./Brahma_Frontend
         run: npm install --legacy-peer-deps
 
       - name: Run build
+        working-directory: ./Brahma_Frontend
         run: npm run build
 
-      # Optional: Run tests (if you have them)
-      - name: Run tests
+      - name: Run tests (if available)
+        working-directory: ./Brahma_Frontend
         run: |
           if [ -f package.json ] && grep -q "\"test\":" package.json; then
             npm test
