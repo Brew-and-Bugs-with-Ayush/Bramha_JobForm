@@ -1,12 +1,14 @@
 package com.formsubmission.service;
 
 import com.formsubmission.model.FormData;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -25,16 +27,20 @@ public class EmailService {
 
     @Async
     public void sendEmail(FormData formData) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(recipientEmail);
-        message.setSubject("📩 New Job Application - "
-                + safe(formData.getFirstName()) + " " + safe(formData.getLastName()));
-        message.setText(buildEmailBody(formData));
-
         try {
+            MimeMessage message = emailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(recipientEmail);
+            helper.setSubject("📩 New Job Application - "
+                    + safe(formData.getFirstName()) + " " + safe(formData.getLastName()));
+
+            helper.setText(buildEmailBody(formData), true);
+
             emailSender.send(message);
             log.info("✅ Email sent successfully to {}", recipientEmail);
-        } catch (MailException e) {
+        }
+        catch (MailException | MessagingException e) {
             log.error("❌ Error sending email: {}", e.getMessage(), e);
             throw new RuntimeException("Failed to send email", e);
         }
@@ -42,29 +48,72 @@ public class EmailService {
 
     private String buildEmailBody(FormData formData) {
 
-        return "A new job application has been submitted:\n\n" +
-                "👤 Applicant Info\n" +
-                "Name: " + safe(formData.getFirstName()) + " " +
-                safe(formData.getLastName()) + "\n" +
-                "Email: " + safe(formData.getEmail()) + "\n" +
-                "Phone: " + safe(formData.getPhone()) + "\n" +
-                "Location: " + safe(formData.getLocation()) + "\n\n" +
-                "💼 Professional Info\n" +
-                "Experience: " + safe(formData.getYearsExperience()) + " years\n" +
-                "Software Expertise: " + joinList(formData.getSoftwareExpertise()) + "\n" +
-                "Editing Styles: " + joinList(formData.getEditingStyles()) + "\n" +
-                "Other Skills: " + safe(formData.getOtherSkills()) + "\n\n" +
-                "📎 Links\n" +
-                "Portfolio: " + safe(formData.getPortfolioUrl()) + "\n" +
-                "LinkedIn: " + safe(formData.getLinkedinUrl()) + "\n\n" +
-                "📅 Availability\n" +
-                "Availability: " + safe(formData.getAvailability()) + "\n" +
-                "Start Date: " + safe(formData.getStartDate()) + "\n\n" +
-                "📝 Cover Letter\n" +
-                safe(formData.getCoverLetter()) + "\n\n" +
-                "📢 Heard From\n" +
-                safe(formData.getHeardFrom()) + "\n";
+        return """
+            <html>
+            <body style="font-family: Arial, sans-serif; line-height: 1.6;">
+
+                <h3>📩 New Job Application Submitted</h3>
+
+                <h4>👤 Applicant Info</h4>
+                <p>
+                    <b>Name:</b> %s %s<br>
+                    <b>Email:</b> %s<br>
+                    <b>Phone:</b> %s<br>
+                    <b>Location:</b> %s
+                </p>
+
+                <h4>💼 Professional Info</h4>
+                <p>
+                    <b>Experience:</b> %s years<br>
+                    <b>Software Expertise:</b> %s<br>
+                    <b>Editing Styles:</b> %s<br>
+                    <b>Other Skills:</b> %s
+                </p>
+
+                <h4>📎 Links</h4>
+                <p>
+                    <b>Portfolio:</b>
+                    <a href="%s" target="_blank">%s</a><br>
+
+                    <b>LinkedIn:</b>
+                    <a href="%s" target="_blank">%s</a>
+                </p>
+
+                <h4>📅 Availability</h4>
+                <p>
+                    <b>Availability:</b> %s<br>
+                    <b>Start Date:</b> %s
+                </p>
+
+                <h4>📝 Cover Letter</h4>
+                <p>%s</p>
+
+                <h4>📢 Heard From</h4>
+                <p>%s</p>
+
+            </body>
+            </html>
+            """.formatted(
+                safe(formData.getFirstName()),
+                safe(formData.getLastName()),
+                safe(formData.getEmail()),
+                safe(formData.getPhone()),
+                safe(formData.getLocation()),
+                safe(formData.getYearsExperience()),
+                joinList(formData.getSoftwareExpertise()),
+                joinList(formData.getEditingStyles()),
+                safe(formData.getOtherSkills()),
+                safe(formData.getPortfolioUrl()),
+                safe(formData.getPortfolioUrl()),
+                safe(formData.getLinkedinUrl()),
+                safe(formData.getLinkedinUrl()),
+                safe(formData.getAvailability()),
+                safe(formData.getStartDate()),
+                safe(formData.getCoverLetter()),
+                safe(formData.getHeardFrom())
+        );
     }
+
 
     private String safe(String value) {
         return (value == null || value.isBlank()) ? "N/A" : value.trim();
