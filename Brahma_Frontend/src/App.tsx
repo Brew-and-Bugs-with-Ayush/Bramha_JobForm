@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo } from 'react';
+import { BrowserRouter as Router, Routes, Route, useNavigate, Navigate } from 'react-router-dom';
+import { useMemo } from 'react';
 import { FormProvider } from './contexts/FormContext';
 import ApplicationForm from './components/ApplicationForm';
 import Footer from './components/Footer';
@@ -6,15 +7,14 @@ import WelcomeSection from './components/WelcomeSection';
 import VideoSuggestion from './components/VideoSuggestion';
 import { AnimatedTestimonials } from './components/AnimatedTestimonials';
 
-function App() {
-  const [showForm, setShowForm] = useState(false);
+// Home Page Component
+const HomePage = () => {
+  const navigate = useNavigate();
 
-  // useCallback ensures the function reference doesn't change unnecessarily
-  const handleStartClick = useCallback(() => {
-    setShowForm(true);
-  }, []);
+  const handleStartClick = () => {
+    navigate('/application');
+  };
 
-  // useMemo to prevent re-creating testimonials on every render
   const testimonials = useMemo(
     () => [
       {
@@ -62,22 +62,39 @@ function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col text-white bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a1a2e]">
-      {showForm ? (
-        <div className="flex-grow">
-          <FormProvider>
-            <ApplicationForm />
-          </FormProvider>
-        </div>
-      ) : (
-        <>
-          <WelcomeSection onStartClick={handleStartClick} />
-          <VideoSuggestion />
-          <AnimatedTestimonials testimonials={testimonials} autoplay />
-          <Footer />
-        </>
-      )}
+    <>
+      <WelcomeSection onStartClick={handleStartClick} />
+      <VideoSuggestion />
+      <AnimatedTestimonials testimonials={testimonials} autoplay />
+      <Footer />
+    </>
+  );
+};
+
+// Application Page Component
+const ApplicationPage = () => {
+  return (
+    <div className="flex-grow">
+      <FormProvider>
+        <ApplicationForm />
+      </FormProvider>
     </div>
+  );
+};
+
+// Main App Component
+function App() {
+  return (
+    <Router basename="/">
+      <div className="min-h-screen flex flex-col text-white bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a1a2e]">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/application" element={<ApplicationPage />} />
+          {/* Catch all route - redirect unknown paths to home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
+    </Router>
   );
 }
 

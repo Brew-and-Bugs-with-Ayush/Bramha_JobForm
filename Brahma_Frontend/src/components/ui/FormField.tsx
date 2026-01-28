@@ -4,31 +4,36 @@ interface FormFieldProps {
   label: string;
   name: string;
   type?: string;
-  placeholder?: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  onClick?: (e: React.MouseEvent<HTMLInputElement>) => void;
   required?: boolean;
   error?: string;
-  className?: string;
-  as?: 'input' | 'textarea';
+  placeholder?: string;
   min?: string;
-  max?: string;
+  className?: string;
+  rows?: number; // Naya prop textarea ke liye
 }
 
 const FormField: React.FC<FormFieldProps> = ({
   label,
   name,
   type = 'text',
-  placeholder,
   value,
   onChange,
+  onClick,
   required = false,
   error,
-  className = '',
-  as = 'input',
+  placeholder,
   min,
-  max,
+  className = '',
+  rows = 5, // Default rows
 }) => {
+  // Common styling for both input and textarea
+  const baseStyles = `w-full px-3 py-2 bg-zinc-800/50 border ${
+    error ? 'border-red-500' : 'border-zinc-600'
+  } rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition duration-200 text-white placeholder-zinc-400`;
+
   return (
     <div className={`mb-4 ${className}`}>
       <label 
@@ -38,36 +43,33 @@ const FormField: React.FC<FormFieldProps> = ({
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       
-      {as === 'textarea' ? (
+      {type === 'textarea' ? (
         <textarea
           id={name}
           name={name}
-          placeholder={placeholder}
           value={value}
           onChange={onChange}
           required={required}
-          className={`w-full px-3 py-2 bg-zinc-700 border ${
-            error ? 'border-red-500' : 'border-zinc-600'
-          } rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition duration-200 min-h-[120px] text-white placeholder-zinc-400`}
+          placeholder={placeholder}
+          rows={rows}
+          className={`${baseStyles} resize-y min-h-[120px]`}
         />
       ) : (
         <input
           id={name}
           name={name}
           type={type}
-          placeholder={placeholder}
           value={value}
           onChange={onChange}
+          onClick={onClick}
           required={required}
+          placeholder={placeholder}
           min={min}
-          max={max}
-          className={`w-full px-3 py-2 bg-zinc-700 border ${
-            error ? 'border-red-500' : 'border-zinc-600'
-          } rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-white focus:border-transparent transition duration-200 text-white placeholder-zinc-400`}
+          className={baseStyles}
         />
       )}
       
-      {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+      {error && <p className="mt-1 text-sm text-red-500" id={`${name}-error`}>{error}</p>}
     </div>
   );
 };

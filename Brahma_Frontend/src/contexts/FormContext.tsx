@@ -196,31 +196,66 @@ export const FormProvider: React.FC<{ children: React.ReactNode }> = ({ children
     dispatch({ type: 'SET_ERROR', error: null });
 
     try {
+      // Validate form data
       const errors = validateForm(state.formData);
       if (errors.length > 0) {
         throw new Error(errors.join('; '));
       }
 
+      // Get API URL from environment variable
+      const apiBaseUrl = import.meta.env.VITE_REACT_APP_API_BASE_URL;
+      
+      // Debug logging
+      console.log('API Base URL:', apiBaseUrl);
+      console.log('Submitting to:', `${apiBaseUrl}/api/v1/form/submit`);
+      console.log('Form data:', state.formData);
+
       // Send form data to backend
-        const response = await fetch(
-            `${import.meta.env.VITE_REACT_APP_API_BASE_URL}/api/v1/form/submit`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(state.formData),
+      const response = await fetch(
+        `${apiBaseUrl}/api/v1/form/submit`,
+        {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(state.formData),
+        }
+      );
+
+      // Log response status
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
+
+      if (!response.ok) {
+        // Try to get error details from backend
+        let errorMessage = `Server error: ${response.status}`;
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData?.message || errorData?.error || errorMessage;
+        } catch (parseError) {
+          // If response is not JSON, try to get text
+          try {
+            const errorText = await response.text();
+            if (errorText) {
+              errorMessage = errorText;
             }
-        );
-
-
-        if (!response.ok) {
-        throw new Error('Failed to submit form to backend');
+          } catch {
+            // Use default error message
+          }
+        }
+        throw new Error(errorMessage);
       }
 
+      // Parse success response
+      const result = await response.json();
+      console.log('Success response:', result);
+
+      // Set timestamp
       const timestamp = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
       dispatch({ type: 'SET_TIMESTAMP', timestamp });
       console.log('Form submitted at:', timestamp);
-      console.log('Form data:', state.formData);
 
+      // Mark as submitted and move to next step
       dispatch({ type: 'SET_SUBMITTED', isSubmitted: true });
       nextStep();
     } catch (err) {
@@ -243,7 +278,7 @@ export const FormProvider: React.FC<{ children: React.ReactNode }> = ({ children
       submitForm,
       clearError,
     }),
-    [state, submitForm],
+    [state]
   );
 
   return <FormContext.Provider value={contextValue}>{children}</FormContext.Provider>;

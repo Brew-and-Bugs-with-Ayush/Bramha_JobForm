@@ -30,7 +30,8 @@ const AvailabilityRates: React.FC = () => {
     startDate: '',
   });
 
-  const today = '2025-05-20';
+  // Dynamic date (Today's date in YYYY-MM-DD format)
+  const today = new Date().toISOString().split('T')[0];
 
   const validateField = (name: keyof FormErrors, value: string): string => {
     switch (name) {
@@ -58,6 +59,17 @@ const AvailabilityRates: React.FC = () => {
     updateFormField(name as keyof AvailabilityRatesData, value);
     const error = validateField(name as keyof FormErrors, value);
     setErrors((prev) => ({ ...prev, [name]: error }));
+  };
+
+  // Naya function: Input par click karte hi calendar khulega
+  const handleInputClick = (e: React.MouseEvent<HTMLInputElement>) => {
+    if ('showPicker' in e.currentTarget) {
+      try {
+        e.currentTarget.showPicker();
+      } catch (err) {
+        console.error("Browser doesn't support showPicker via JS", err);
+      }
+    }
   };
 
   const validateForm = (): boolean => {
@@ -93,8 +105,6 @@ const AvailabilityRates: React.FC = () => {
         required
         error={errors.availability}
         placeholder="Select your availability"
-        aria-invalid={!!errors.availability}
-        aria-describedby={errors.availability ? 'availability-error' : undefined}
       />
 
       <FormField
@@ -103,11 +113,11 @@ const AvailabilityRates: React.FC = () => {
         type="date"
         value={formData.startDate || ''}
         onChange={handleChange}
+        onClick={handleInputClick} // <--- Added Click Handler
         required
         error={errors.startDate}
         min={today}
-        aria-invalid={!!errors.startDate}
-        aria-describedby={errors.startDate ? 'startDate-error' : undefined}
+        className="cursor-pointer" // CSS se pata chale ki clickable hai
       />
 
       <div className="mt-8 flex justify-between">

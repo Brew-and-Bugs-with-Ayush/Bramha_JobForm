@@ -10,8 +10,8 @@ services:
       - FRONTEND_URL=http://localhost:5173
       - SPRING_MAIL_HOST=smtp.gmail.com
       - SPRING_MAIL_PORT=587
-      - SPRING_MAIL_USERNAME=ayushgupta.codex@gmail.com
-      - SPRING_MAIL_PASSWORD=uqup yehr jjyv nukz
+      - SPRING_MAIL_USERNAME= ${SPRING_MAIL_USERNAME}
+      - SPRING_MAIL_PASSWORD= ${SPRING_MAIL_PASSWORD}
     networks:
       - bramha_network
 
@@ -19,6 +19,8 @@ services:
     build:
       context: ./Brahma_Frontend
       dockerfile: Dockerfile
+      args:
+        - VITE_REACT_APP_API_BASE_URL=https://bramha-hiring-portal-backend.onrender.com
     container_name: bramha_frontend
     ports:
       - "5173:80"
